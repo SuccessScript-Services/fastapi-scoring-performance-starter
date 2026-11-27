@@ -1,0 +1,8 @@
+services:
+  scoring-api:
+    build: .
+    container_name: scoring-api
+    ports:
+      - "8000:8000"
+    cpus: 1.0
+    mem_limit: 512m
