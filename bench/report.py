@@ -1,8 +1,8 @@
 """Measure the running scoring service and append one row to a results CSV.
 
-Usage (run from the repo root, with the container running):
-    ~/bench-venv/bin/python ~/Documents/recording-tools/report.py before "Original starter"
-    ~/bench-venv/bin/python ~/Documents/recording-tools/report.py after "Final build"
+Usage (from the repo root, with the container running):
+    python bench/report.py before "Original starter"
+    python bench/report.py after "Final build"
 
 Each run:
   1. runs bench/load.py and reads its p50 / p95 / p99 latency,
@@ -23,7 +23,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path.cwd()  # run from the repo root
+ROOT = Path(__file__).resolve().parent.parent
 CONTAINER = os.getenv("CONTAINER", "scoring-api")
 CSV_PATH = Path(os.getenv("CSV_PATH", ROOT / "final output 2.csv"))
 
@@ -100,8 +100,6 @@ def container():
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    if not (ROOT / "bench" / "load.py").exists():
-        sys.exit("Run this from the repo root (the folder that has bench/load.py).")
     row = {
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
         "stage": sys.argv[1],

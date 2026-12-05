@@ -1,22 +1,22 @@
 #!/bin/bash
 # Build ~/Documents/Deliverables.zip after the recording, in one command:
-#     bash ~/Documents/recording-tools/make_deliverables.sh
+#     bash scripts/make_deliverables.sh
 #
 # Deliverables/
 #   input 1/             the repo exactly as committed (git HEAD), before your edits
 #   final output 1/      the repo as it is now on disk (your edits), without .git/.idea/.venv
 #   final output 2.csv   the CSV written by report.py during the recording
 #
-# Optional first argument: the project folder (default below).
+# Optional first argument: the project folder (default: this repo).
 set -euo pipefail
 
-PROJECT="${1:-$HOME/PycharmProjects/fastapi-scoring-performance-starter}"
+PROJECT="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 CSV_NAME="final output 2.csv"
 OUT="${OUT:-$HOME/Documents/Deliverables.zip}"
-OLD="$HOME/Documents/recording-tools/old"
+OLD="$HOME/Documents/Deliverables-old"
 
 cd "$PROJECT"
-[ -f "$CSV_NAME" ] || { echo "Missing '$CSV_NAME' in $PROJECT. Run report.py first."; exit 1; }
+[ -f "$CSV_NAME" ] || { echo "Missing '$CSV_NAME' in $PROJECT. Run bench/report.py first."; exit 1; }
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "$PROJECT is not a git repo."; exit 1; }
 
 WORK="$(mktemp -d)"
