@@ -78,22 +78,27 @@ def accuracy():
     return {"max_relative_error": f"{err:.8g}", "accuracy_within_1e-6": "PASS" if err <= 1e-6 else "FAIL"}
 
 
+def image_size(image_name):
+    """Image size by name (docker images 'SIZE' column and content size)."""
+    try:
+        content = int(run(["docker", "image", "inspect", "-f", "{{.Size}}", image_name]))
+        disk = run(["docker", "images", "--format", "{{.Size}}", image_name]).splitlines()[0]
+        return disk, round(content / 1e6, 1)
+    except (subprocess.CalledProcessError, ValueError, IndexError):
+        return "", ""
+
+
 def container():
     used, limit = run(["docker", "stats", "--no-stream", "--format", "{{.MemUsage}}", CONTAINER]).split(" / ")
-    nano_cpus, image_id = run(["docker", "inspect", "-f", "{{.HostConfig.NanoCpus}} {{.Image}}", CONTAINER]).split()
-    content = int(run(["docker", "image", "inspect", "-f", "{{.Size}}", image_id]))
-    disk = ""
-    for line in run(["docker", "images", "--no-trunc", "--format", "{{.ID}} {{.Size}}"]).splitlines():
-        ident, size = line.split(" ", 1)
-        if ident == image_id:
-            disk = size
-            break
+    nano_cpus = int(run(["docker", "inspect", "-f", "{{.HostConfig.NanoCpus}}", CONTAINER]))
+    image_name = run(["docker", "inspect", "-f", "{{.Config.Image}}", CONTAINER])
+    disk, content_mb = image_size(image_name)
     return {
         "memory_used_mib": to_mib(used),
         "memory_limit_mib": to_mib(limit),
-        "cpu_limit": int(nano_cpus) / 1e9 if int(nano_cpus) else "none",
+        "cpu_limit": nano_cpus / 1e9 if nano_cpus else "none",
         "image_disk_usage": disk,
-        "image_content_size_mb": round(content / 1e6, 1),
+        "image_content_size_mb": content_mb,
     }
 
 
