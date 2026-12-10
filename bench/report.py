@@ -123,7 +123,7 @@ def main():
 
     for key in FIELDS[3:]:
         print(f"{key}: {row[key]}")
-    print(f"Row added to {CSV_PATH}")
+    print(f"Row added to {CSV_PATH.name}")
 
 
 if __name__ == "__main__":

@@ -16,8 +16,8 @@ OUT="${OUT:-$HOME/Documents/Deliverables.zip}"
 OLD="$HOME/Documents/Deliverables-old"
 
 cd "$PROJECT"
-[ -f "$CSV_NAME" ] || { echo "Missing '$CSV_NAME' in $PROJECT. Run bench/report.py first."; exit 1; }
-git rev-parse --git-dir >/dev/null 2>&1 || { echo "$PROJECT is not a git repo."; exit 1; }
+[ -f "$CSV_NAME" ] || { echo "Missing '$CSV_NAME' in this folder. Run bench/report.py first."; exit 1; }
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "This folder is not a git repo."; exit 1; }
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -51,4 +51,4 @@ git status --short | grep -v -F "$CSV_NAME" || true
 echo
 unzip -l "$OUT" | grep -v '/$'
 echo
-echo "Created $OUT"
+echo "Created $(basename "$OUT")"
